@@ -1,0 +1,201 @@
+{% comment %}
+  Renders a megamenu for the header with images on the right and proper handling for SVG icons.
+  
+  Accepts:
+  - menu: {Object} Linklist object
+  - mega_menu_image_rostro: {Image} Image for rostro menu
+  - mega_menu_link_rostro: {String} Link for rostro image
+  - mega_menu_image_rostro_2: {Image} Second image for rostro menu
+  - mega_menu_link_rostro_2: {String} Link for second rostro image
+  - mega_menu_image_cabello: {Image} Image for cabello menu
+  - mega_menu_link_cabello: {String} Link for cabello image
+  (and other menu image/link parameters)
+{% endcomment %}
+
+<ul class="list-menu list-menu--inline" role="list">
+  {%- for link in menu.links -%}
+    <li class="mega-menu{% if link.links != blank %} has-submenu{% endif %}{% if link.title == "Marcas" %} mega-menu--marcas{% endif %}">
+      <a
+        id="HeaderMenu-{{ link.handle }}"
+        href="{{ link.url }}"
+        class="header__menu-item list-menu__item link focus-inset{% if link.child_active %} header__menu-item--active{% endif %}"
+        {%- if link.links != blank -%}
+          aria-expanded="false"
+          aria-haspopup="true"
+          aria-controls="MegaMenu-Content-{{ forloop.index }}"
+        {%- endif -%}
+      >
+        <span>{{ link.title }}</span>
+        {%- if link.links != blank -%}
+          <span class="svg-wrapper">
+            <svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M0.646447 0.646447C0.841709 0.451184 1.15829 0.451184 1.35355 0.646447L5 4.29289L8.64645 0.646447C8.84171 0.451185 9.15829 0.451185 9.35355 0.646447C9.54882 0.841709 9.54882 1.15829 9.35355 1.35355L5.35355 5.35355C5.15829 5.54881 4.84171 5.54881 4.64645 5.35355L0.646447 1.35355C0.451184 1.15829 0.451184 0.841709 0.646447 0.646447Z" fill="currentColor"/>
+            </svg>
+          </span>
+        {%- endif -%}
+      </a>
+      
+      {%- if link.links != blank -%}
+        <div
+          id="MegaMenu-Content-{{ forloop.index }}"
+          class="mega-menu__content color-{{ settings.menu_color_scheme }} gradient motion-reduce{% if link.title == "Marcas" %} mega-menu__content--marcas{% endif %}"
+          aria-hidden="true"
+          tabindex="-1"
+        >
+          <div class="mega-menu__content-container">
+            {%- if link.title == "Marcas" -%}
+              {%- comment -%} Special layout for "Marcas" {%- endcomment -%}
+              <div class="mega-menu__inner mega-menu__inner--marcas">
+                <ul class="mega-menu__list mega-menu__list--marcas" role="list">
+                  {%- for childlink in link.links -%}
+                    <li class="mega-menu__item">
+                      <a 
+                        href="{{ childlink.url }}" 
+                        class="mega-menu__link mega-menu__link--level-2{% if childlink.current %} mega-menu__link--active{% endif %}"
+                        {% if childlink.current %}aria-current="page"{% endif %}
+                      >
+                        {{ childlink.title }}
+                      </a>
+                      {%- if childlink.links != blank -%}
+                        <ul class="mega-menu__list--nested" role="list">
+                          {%- for grandchildlink in childlink.links -%}
+                            <li>
+                              <a 
+                                href="{{ grandchildlink.url }}" 
+                                class="mega-menu__link mega-menu__link--level-3{% if grandchildlink.current %} mega-menu__link--active{% endif %}"
+                                {% if grandchildlink.current %}aria-current="page"{% endif %}
+                              >
+                                {{ grandchildlink.title }}
+                              </a>
+                            </li>
+                          {%- endfor -%}
+                        </ul>
+                      {%- endif -%}
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- else -%}
+              {%- comment -%} Default layout for other menu items {%- endcomment -%}
+              <div class="mega-menu__inner mega-menu__inner--with-images">
+                <div class="mega-menu__column mega-menu__column--links">
+                  <ul class="mega-menu__list" role="list">
+                    {%- for childlink in link.links -%}
+                      <li class="mega-menu__item">
+                        <a
+                          id="HeaderMenu-{{ link.handle }}-{{ childlink.handle }}"
+                          href="{{ childlink.url }}"
+                          class="mega-menu__link mega-menu__link--level-2{% if childlink.current %} mega-menu__link--active{% endif %}"
+                          {% if childlink.current %}aria-current="page"{% endif %}
+                        >
+                          {{ childlink.title }}
+                        </a>
+                        {%- if childlink.links != blank -%}
+                          <ul class="mega-menu__list--nested" role="list">
+                            {%- for grandchildlink in childlink.links -%}
+                              <li>
+                                <a
+                                  id="HeaderMenu-{{ link.handle }}-{{ childlink.handle }}-{{ grandchildlink.handle }}"
+                                  href="{{ grandchildlink.url }}"
+                                  class="mega-menu__link mega-menu__link--level-3{% if grandchildlink.current %} mega-menu__link--active{% endif %}"
+                                  {% if grandchildlink.current %}aria-current="page"{% endif %}
+                                >
+                                  {{ grandchildlink.title }}
+                                </a>
+                              </li>
+                            {%- endfor -%}
+                          </ul>
+                        {%- endif -%}
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                </div>
+                
+                {%- comment -%} Image column for menu items {%- endcomment -%}
+                <div class="mega-menu__column mega-menu__column--images">
+                  <div class="mega-menu__images">
+                    {%- liquid
+                      assign image_1 = blank
+                      assign image_link_1 = link.url
+                      assign image_2 = blank
+                      assign image_link_2 = link.url
+
+                      case link.handle
+                        when 'rostro'
+                          assign image_1 = mega_menu_image_rostro
+                          assign image_link_1 = mega_menu_link_rostro | default: link.url
+                          assign image_2 = mega_menu_image_rostro_2
+                          assign image_link_2 = mega_menu_link_rostro_2 | default: link.url
+                        when 'cabello'
+                          assign image_1 = mega_menu_image_cabello
+                          assign image_link_1 = mega_menu_link_cabello | default: link.url
+                        when 'cuerpo'
+                          assign image_1 = mega_menu_image_cuerpo
+                          assign image_link_1 = mega_menu_link_cuerpo | default: link.url
+                        when 'maquillaje'
+                          assign image_1 = mega_menu_image_maquillaje
+                          assign image_link_1 = mega_menu_link_maquillaje | default: link.url
+                        when 'wellness'
+                          assign image_1 = mega_menu_image_wellness
+                          assign image_link_1 = mega_menu_link_wellness | default: link.url
+                        when 'marcas'
+                          assign image_1 = mega_menu_image_marcas
+                          assign image_link_1 = mega_menu_link_marcas | default: link.url
+                        when 'mision'
+                          assign image_1 = mega_menu_image_mision
+                          assign image_link_1 = mega_menu_link_mision | default: link.url
+                      endcase
+                    -%}
+
+                    {%- if image_1 != blank -%}
+                      <div class="mega-menu__image">
+                        <a href="{{ image_link_1 }}" class="mega-menu__image-link">
+                          {{- image_1 | image_url: width: 600 | image_tag:
+                            loading: 'lazy',
+                            widths: '200, 300, 400, 600',
+                            class: 'mega-menu__image-img',
+                            alt: link.title
+                          -}}
+                        </a>
+                      </div>
+                    {%- endif -%}
+
+                    {%- if image_2 != blank -%}
+                      <div class="mega-menu__image">
+                        <a href="{{ image_link_2 }}" class="mega-menu__image-link">
+                          {{- image_2 | image_url: width: 600 | image_tag:
+                            loading: 'lazy',
+                            widths: '200, 300, 400, 600',
+                            class: 'mega-menu__image-img',
+                            alt: link.title
+                          -}}
+                        </a>
+                      </div>
+                    {%- endif -%}
+                  </div>
+                </div>
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endif -%}
+    </li>
+  {%- endfor -%}
+</ul>
+
+<script>
+  // Initialize mega menu interactions
+  document.addEventListener('DOMContentLoaded', function() {
+    const megaMenuItems = document.querySelectorAll('.mega-menu.has-submenu > a');
+    
+    megaMenuItems.forEach(function(menuItem) {
+      menuItem.addEventListener('mouseenter', function() {
+        this.setAttribute('aria-expanded', 'true');
+      });
+      
+      menuItem.addEventListener('mouseleave', function() {
+        this.setAttribute('aria-expanded', 'false');
+      });
+    });
+  });
+</script>
